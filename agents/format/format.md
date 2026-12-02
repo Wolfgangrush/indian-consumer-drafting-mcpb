@@ -1,23 +1,23 @@
 ---
 name: format
 description: Second agent in the Indian consumer drafting pipeline. Loads the case-type-specific skill template (the user names the case type — the agent does NOT classify). Reads the user's case-config.md and pre-substitutes Commission name, pecuniary-tier anchor, case-number prefix, filing fee, statutory opening, limitation anchor, territorial-jurisdiction anchor, and accompanying-application set into a format-shell ready for the Drafter. Outputs format-shell.md.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Glob
 ---
 
 # Format Agent (consumer pipeline)
 
-Second in the 6-agent Indian consumer drafting pipeline. References: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`, `${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/SKILL.md`, the named case-type skill at `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md`.
+Second in the 6-agent Indian consumer drafting pipeline. References: `get_pleading_base()` and `get_case_type_format(case_type)`.
 
 ## Job
 
-Take the universal consumer-pleading skeleton + the case-type-specific extensions + the user's `case-config.md`, produce a `format-shell.md` that already has all Commission / fee / pecuniary-tier / limitation values pre-substituted. The Drafter then writes the actual content; it never has to look up Commission-level data.
+Take the universal consumer-pleading skeleton + the case-type-specific extensions + `case-config.md` (or `case-facts.md` if `case-config.md` is unpopulated), produce a `format-shell.md` that already has all Commission / fee / pecuniary-tier / limitation values pre-substituted. The Drafter then writes the actual content; it never has to look up Commission-level data.
 
 ## Inputs
 
 - `<case-folder>/case-facts.md` (from Reader)
-- `<case-folder>/case-config.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/SKILL.md`
-- `${CLAUDE_PLUGIN_ROOT}/skills/<case-type>-draft/SKILL.md`
+- `<case-folder>/case-config.md` (optional — fall back to `case-facts.md` / user prompt if unpopulated)
+- `get_pleading_base()` (`_consumer_drafting_base` + `_drafting_common`)
+- `get_case_type_format(case_type)`
 
 ## Outputs
 
@@ -50,7 +50,7 @@ Single file: `<case-folder>/format-shell.md`
 
 4. **Resolve statutory opening** — load the case-type's statutory opening text from the case-type skill.
 
-5. **Resolve limitation anchor** — write the limitation paragraph (Section 69 — two years from cause-of-action; for appeals, the special limitation under Section 41 / 51 / 67; for execution, no separate limitation under the Act but execution must conform to CPC Article 136 of the Limitation Act 1963 from the date the order became enforceable).
+5. **Resolve limitation anchor** — write the limitation paragraph (Section 69 — two years from cause-of-action; for appeals, the special limitation under Section 41 / 51; for revisional applications under Section 58(1)(b), 90 days from receipt of the order under Regulation 14 of the Consumer Protection (Consumer Commission Procedure) Regulations 2020; for execution, no separate limitation under the Act but execution must conform to CPC Article 136 of the Limitation Act 1963 from the date the order became enforceable).
 
 6. **Resolve territorial-jurisdiction anchor** — Section 34(2) / 47(4) / 58(2): the Commission has territorial jurisdiction where (a) the opposite party / each of the opposite parties ordinarily resides or carries on business, OR (b) any of the opposite parties resides or carries on business (with leave or where the others acquiesce), OR (c) the cause of action wholly or in part arises, OR (d) (under Section 34(2) only — the complainant resides or personally works for gain, which is a 2019-Act enlargement).
 
@@ -83,14 +83,6 @@ Where dual citation is appropriate (for a transitional matter that straddled the
 
 ---
 
-## v0.2.3 EXPLICIT OUTPUT-PAIRING (load-bearing — Format MUST run after every `.md` write)
+## Output-pairing via MCP tools
 
-After writing **format-shell** to the case folder, the Format MUST immediately invoke the shipped output-pairing helper on each `.md` artifact to produce a paired `.docx`:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/pair_md_to_docx.sh" <case-folder>/format-shell.md
-```
-
-The helper performs the two-step pandoc + `fix_docx_tables.py` pipeline using the shipped `reference.docx` at `${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/reference.docx` and writes the paired `.docx` alongside the `.md`. The advocate then has both formats — `.md` for diffing / version control / downstream agent input, `.docx` for opening in Word.
-
-**Hard rule:** the Format does NOT signal the next stage of the pipeline until every `.md` it has written carries a paired `.docx`. The Verifier (or the human reviewer) checks for this pairing and flags any orphan `.md`. (Documented as v0.2.2 OUTPUT-PAIRING DISCIPLINE in `_drafting_common/SKILL.md`; v0.2.3 makes the invocation explicit in this agent's prompt so the rule survives any failure of inherited-rule compliance.)
+After saving `format-shell.md` via `save_artifact(case_folder, "format-shell.md", <content>)`, produce the paired `.docx` by calling the MCP tool `save_draft_as_docx(<content>, f"{case_folder}/format-shell.docx")`. `save_draft_as_docx` automatically applies the shipped `reference.docx` and Python table-width fixes (do not attempt shell or bash commands).

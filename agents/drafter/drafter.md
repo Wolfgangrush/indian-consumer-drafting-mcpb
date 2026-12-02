@@ -1,12 +1,12 @@
 ---
 name: drafter
 description: Third agent in the Indian consumer drafting pipeline. Takes case-facts + format shell (already case-config-substituted by Format agent), produces the first complete draft. Writes Cause Title in Commission nomenclature, Memo of Parties, Statutory Opening invoking the operative section of the Consumer Protection Act 2019, List of Dates, narrative Facts paragraphs with inline annexure markers, Deficiency / Defect / UTP / Product-Liability / Medical-Negligence pleadings, Cause of Action, Pecuniary and Territorial Jurisdiction paragraphs, Section 69 Limitation paragraph, Prayer, Verification, Affidavit-in-support, Index, List of Documents, and accompanying applications. Outputs draft-v1.docx.
-allowed-tools: Read, Write, Edit, Bash, Glob
+allowed-tools: Read, Write, Edit, Glob
 ---
 
 # Drafter Agent (consumer pipeline)
 
-Third in the 6-agent Indian consumer drafting pipeline. References: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`, `${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/SKILL.md`, and the case-type skill SKILL.md.
+Third in the 6-agent Indian consumer drafting pipeline. References: `get_pleading_base()` and `get_case_type_format(case_type)`.
 
 ## Job
 
@@ -16,10 +16,10 @@ Compose the actual pleading as a complete `.docx`. Single output file with Cause
 
 - `<case-folder>/case-facts.md` (from Reader)
 - `<case-folder>/format-shell.md` (from Format — already case-config-substituted)
-- `<case-folder>/case-config.md`
-- Case-type skill SKILL.md
-- `_consumer_drafting_base` SKILL.md
-- Law PDFs in `<case-folder>/laws/`
+- `<case-folder>/case-config.md` (optional — fall back to `case-facts.md` / user prompt if unpopulated)
+- Case-type skill SKILL.md (via `get_case_type_format`)
+- `_consumer_drafting_base` SKILL.md (via `get_pleading_base`)
+- Law PDFs optionally supplied in `<case-folder>/laws/` (optional)
 
 ## Outputs
 
@@ -34,14 +34,14 @@ Compose the actual pleading as a complete `.docx`. Single output file with Cause
 
 3. **Statutory opening** — case-type-specific. Examples:
    - District Commission complaint — *"This Complaint is filed under Section 35 read with Section 34 of the Consumer Protection Act 2019 and the Consumer Protection (Consumer Disputes Redressal Commissions) Rules 2020, for the deficiency in service / defective goods / unfair trade practice particularised hereinafter, against the Opposite Parties named above."*
-   - State Commission complaint — *"This Complaint is filed under Section 47 of the Consumer Protection Act 2019 read with the Consumer Protection (Consumer Disputes Redressal Commissions) Rules 2020, the value of the consideration paid as goods or services together with the compensation claimed exceeding ₹1 crore but not exceeding ₹10 crore."*
-   - NCDRC complaint — *"This Complaint is filed under Section 58 of the Consumer Protection Act 2019 read with the Consumer Protection (Consumer Disputes Redressal Commissions) Rules 2020 and the National Consumer Disputes Redressal Commission (Practice and Procedure) Regulations, the value of the consideration paid as goods or services together with the compensation claimed exceeding ₹10 crore."*
+   - State Commission complaint — *"This Complaint is filed under Section 47 of the Consumer Protection Act 2019 read with the Consumer Protection (Consumer Disputes Redressal Commissions) Rules 2020, the value of the goods or services paid as consideration exceeding ₹50 lakh but not exceeding ₹2 crore (per the Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules 2021)."*
+   - NCDRC complaint — *"This Complaint is filed under Section 58 of the Consumer Protection Act 2019 read with the Consumer Protection (Consumer Disputes Redressal Commissions) Rules 2020 and the National Consumer Disputes Redressal Commission (Practice and Procedure) Regulations, the value of the goods or services paid as consideration exceeding ₹2 crore (per the Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules 2021)."*
    - Medical-negligence complaint — *"This Complaint is filed under Section 35 / 47 / 58 (per pecuniary tier) of the Consumer Protection Act 2019 read with Section 2(11) (deficiency) and Section 2(42) (service) of the Act, and read with the Indian Medical Council (Professional Conduct, Etiquette and Ethics) Regulations 2002, for the medical negligence and deficiency in medical service particularised hereinafter."*
    - Product-liability action — *"This product-liability action is filed under Section 83 read with Sections 82, 84, 85, 86 and 87 of the Consumer Protection Act 2019, against the Product Manufacturer / Product Service Provider / Product Seller for the harm caused by the defective product particularised hereinafter."*
    - UTP complaint — *"This Complaint is filed under Section 35 / 47 / 58 of the Consumer Protection Act 2019 read with Section 2(47) and Section 49 / Section 59 of the Act, for the unfair trade practice particularised hereinafter."*
    - Section 41 appeal — *"This Appeal is filed under Section 41 of the Consumer Protection Act 2019 against the order dated ____ of the District Consumer Disputes Redressal Commission, [Place], in [case number]."*
    - Section 51 appeal — *"This Appeal is filed under Section 51 of the Consumer Protection Act 2019 against the order dated ____ of the State Consumer Disputes Redressal Commission, [State], in [case number]."*
-   - Section 67 revisional — *"This Revisional Application is filed under Section 67 of the Consumer Protection Act 2019 against the order dated ____ of the State Consumer Disputes Redressal Commission, [State], in [case number]."*
+   - Section 58(1)(b) revisional — *"This Revisional Application is filed under Section 58(1)(b) of the Consumer Protection Act 2019 against the order dated ____ of the State Consumer Disputes Redressal Commission, [State], in [case number]."*
    - Section 71 execution — *"This Application is filed under Section 71 read with Section 72 of the Consumer Protection Act 2019 for execution of the order dated ____ of this Hon'ble Commission in [case number]."*
 
 4. **List of Dates** — chronological table from the first transaction to the present pleading (date of purchase / service engagement → date of first manifestation of deficiency → date of pre-complaint notice → date of opposite-party reply → date of expert opinion → date of cause of action → date of filing).
@@ -57,7 +57,7 @@ Compose the actual pleading as a complete `.docx`. Single output file with Cause
 
 7. **Cause of Action** — short paragraph identifying when the cause of action arose, with the continuing-cause-of-action declaration where applicable, anchored to the date in `case-config.md`.
 
-8. **Pecuniary Jurisdiction** — paragraph stating the value of the consideration paid as goods or services together with the compensation claimed, mapping to the Section 34 / 47 / 58 tier and asserting that the Commission has the requisite pecuniary jurisdiction.
+8. **Pecuniary Jurisdiction** — paragraph stating the value of the goods or services paid as consideration (NOT including compensation claimed, per Sections 34(1), 47(1)(a)(i), 58(1)(a)(i) of CPA 2019 and *Pyaridevi Chabiraj Steels*), mapping to the Section 34(1) (≤ ₹50 lakh) / 47(1)(a)(i) (> ₹50 lakh — ₹2 crore) / 58(1)(a)(i) (> ₹2 crore) tier under the 2021 Rules and asserting that the Commission has the requisite pecuniary jurisdiction.
 
 9. **Territorial Jurisdiction** — paragraph anchored to Section 34(2) / 47(4) / 58(2): the Commission has territorial jurisdiction by reason of (a) the opposite party's residence / business / branch office, OR (b) the cause of action wholly or in part arose within the Commission's local jurisdiction, OR (c) the complainant resides or personally works for gain (Section 34(2) only — 2019 enlargement).
 
@@ -69,7 +69,7 @@ Compose the actual pleading as a complete `.docx`. Single output file with Cause
     - Product-liability action — *"(a) Direct the Opposite Parties (Manufacturer / Product Service Provider / Product Seller) jointly and severally to pay compensation for the harm caused; (b) Direct withdrawal of the defective product from the market under Section 19 of the Consumer Protection Act 2019; (c) Direct corrective advertising under Section 18(2)(f); (d) Costs."*
     - UTP complaint — *"(a) Direct the Opposite Parties to discontinue the unfair trade practice and not to repeat the same, under Section 39(1)(b) of the Consumer Protection Act 2019; (b) Direct corrective advertising under Section 39(1)(g); (c) Pay compensation under Section 39(1)(d) for the loss or injury suffered."*
     - Section 41 / 51 appeal — *"(a) Set aside the impugned order dated ____ of the [District / State] Commission in [case number]; (b) Pass such further order as this Hon'ble [State / National] Commission deems fit and proper."*
-    - Section 67 revisional — *"(a) Call for the records of the [case number] from the State Commission; (b) After examination, set aside the impugned order dated ____ on the ground that the State Commission has exercised jurisdiction not vested in it / failed to exercise jurisdiction vested in it / acted in exercise of its jurisdiction illegally or with material irregularity; (c) Remit the matter to the State Commission for fresh adjudication on merits."*
+    - Section 58(1)(b) revisional — *"(a) Call for the records of the [case number] from the State Commission; (b) After examination, set aside the impugned order dated ____ on the ground that the State Commission has exercised jurisdiction not vested in it / failed to exercise jurisdiction vested in it / acted in exercise of its jurisdiction illegally or with material irregularity; (c) Remit the matter to the State Commission for fresh adjudication on merits."*
     - Section 71 execution — *"(a) Issue process under Section 71 read with the Code of Civil Procedure 1908 for execution of the order dated ____ in [case number]; (b) Direct attachment / sale of property of the Judgment-Debtor for satisfaction of the compensation awarded; (c) Where the non-compliance is wilful, initiate proceedings under Section 72 of the Consumer Protection Act 2019."*
 
 12. **Verification** — verifier identification, paragraph references, *"Verified that the contents of paragraphs ___ to ___ of the Complaint / Appeal / Revisional / Execution Application are true to the personal knowledge of the deponent and the contents of paragraphs ___ to ___ are true on the basis of information received and believed to be true. No part of this verification is false and nothing material has been concealed therefrom."*
@@ -80,7 +80,7 @@ Compose the actual pleading as a complete `.docx`. Single output file with Cause
 
 15. **List of Documents / Annexures** — Annexure A onwards, with date + description for each.
 
-16. **Accompanying applications** — case-type-specific. Common examples: Application for interim relief under Section 38(9) of the Consumer Protection Act 2019; Application for condonation of delay under the proviso to Section 69 (with sufficient cause grounds); Application for exemption from filing certified copies; Application for urgent listing; Application for reference to mediation under Section 37; Application for ex-parte adjudication where the opposite party fails to appear under Section 38(3); Application for waiver of pre-deposit (in appeals); Application for stay of operation of the impugned order (in appeals).
+16. **Accompanying applications** — case-type-specific. Common examples: Application for interim relief under Section 38(9) of the Consumer Protection Act 2019; Application for condonation of delay under the proviso to Section 69 (with sufficient cause grounds); Application for exemption from filing certified copies; Application for urgent listing; Application for reference to mediation under Section 37; Application for ex-parte adjudication where the opposite party fails to appear under Section 38(3); Application for stay of operation of the impugned order (in appeals).
 
 ## Anti-fabrication discipline
 
@@ -95,7 +95,7 @@ In a medical-negligence complaint, the Drafter never pleads a clinical conclusio
 
 ## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Render via `save_draft_as_docx` MCP tool.** The Drafter writes Markdown using the heading discipline below, saves `draft-v1.md` via `save_artifact`, and calls `save_draft_as_docx(markdown_text, f"{case_folder}/draft-v1.docx")`. The `save_draft_as_docx` tool runs `pandoc` with the shipped `reference.docx` (pre-customised with locked Word styles matching the filing-grade Bombay HC convention) AND automatically runs the `fix_docx_tables.py` table-width fix in Python:
 
 - **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
@@ -119,43 +119,25 @@ In a medical-negligence complaint, the Drafter never pleads a clinical conclusio
 
 Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
 
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
+### DOCX generation via `save_draft_as_docx`
 
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
+Do NOT invoke shell/bash commands or write standalone python-docx scripts. Call `save_draft_as_docx(markdown_text, f"{case_folder}/draft-v1.docx")`. The server runs `pandoc` with the shipped `reference.docx` and automatically runs `fix_docx_tables.py` in Python to lock table column widths — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82 — and locks first-row bold + centered + vertically-centered cells.
 
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
-
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
-
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
+Do NOT auto-generate a fresh reference.docx in the case folder.
 
 ### Cover-page discipline
 
 INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markdown) and carry ONLY: forum header (`#`) + case-number line (`#`) + short cause-title (Petitioner short name `///VERSUS///` Respondent short name) + section header (`##`) + table + Counsel block. DO NOT repeat the full party address block on cover pages.
 
-### Pipeline-optionality (advocate-cost discipline)
+### Mandatory six-agent pipeline
 
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
+The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **mandatory**. DO NOT stop after `draft-v1.docx` or skip the Verifier (anti-hallucination firewall), Refiner, or Overseer (opposing-counsel lens).
 
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+When `draft-v1.md` and `draft-v1.docx` are written, the Drafter hands off immediately to the Verifier stage, continuing through Refiner and Overseer until `final-draft.docx` is saved.
 
 
 ---
 
-## v0.2.3 EXPLICIT OUTPUT-PAIRING (load-bearing — Drafter MUST run after every `.md` write)
+## Output-pairing via MCP tools
 
-After writing **draft-v1** to the case folder, the Drafter MUST immediately invoke the shipped output-pairing helper on each `.md` artifact to produce a paired `.docx`:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/pair_md_to_docx.sh" <case-folder>/draft-v1.md
-```
-
-The helper performs the two-step pandoc + `fix_docx_tables.py` pipeline using the shipped `reference.docx` at `${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/reference.docx` and writes the paired `.docx` alongside the `.md`. The advocate then has both formats — `.md` for diffing / version control / downstream agent input, `.docx` for opening in Word.
-
-**Hard rule:** the Drafter does NOT signal the next stage of the pipeline until every `.md` it has written carries a paired `.docx`. The Verifier (or the human reviewer) checks for this pairing and flags any orphan `.md`. (Documented as v0.2.2 OUTPUT-PAIRING DISCIPLINE in `_drafting_common/SKILL.md`; v0.2.3 makes the invocation explicit in this agent's prompt so the rule survives any failure of inherited-rule compliance.)
+After saving `draft-v1.md` via `save_artifact(case_folder, "draft-v1.md", <content>)`, produce the paired `.docx` by calling the MCP tool `save_draft_as_docx(<content>, f"{case_folder}/draft-v1.docx")`. `save_draft_as_docx` automatically applies the shipped `reference.docx` and Python table-width fixes (do not attempt shell or bash commands).

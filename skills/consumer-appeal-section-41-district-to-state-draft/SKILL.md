@@ -1,6 +1,6 @@
 ---
 name: consumer-appeal-section-41-district-to-state-draft
-description: Draft a First Appeal from the District Consumer Disputes Redressal Commission to the State Consumer Disputes Redressal Commission under Section 41 of the Consumer Protection Act 2019. For a party aggrieved by an order of the District Commission — whether the Complainant aggrieved by a dismissal / inadequate relief, or the Opposite Party aggrieved by an adverse finding / quantum direction. Encodes the 45-day limitation from the date of the order, the condonation-of-delay proviso for sufficient cause, the pre-deposit obligation where the appeal is against an order requiring payment of any amount (50% of that amount or ₹25,000 whichever is less — verify against current notification), and the State-Commission appellate jurisdiction under Section 47(1)(a)(ii). Auto-fires on "draft District-to-State appeal", "draft Section 41 appeal", "draft consumer first appeal District", "draft FA State Commission", and similar trigger phrases.
+description: Draft a First Appeal from the District Consumer Disputes Redressal Commission to the State Consumer Disputes Redressal Commission under Section 41 of the Consumer Protection Act 2019. For a party aggrieved by an order of the District Commission — whether the Complainant aggrieved by a dismissal / inadequate relief, or the Opposite Party aggrieved by an adverse finding / quantum direction. Encodes the 45-day limitation from the date of the order, the condonation-of-delay proviso for sufficient cause, the mandatory pre-deposit obligation under the second proviso to Section 41 where the appeal is against an order requiring payment of any amount (50% of that amount, with no monetary cap under the 2019 Act), and the State-Commission appellate jurisdiction under Section 47(1)(a)(ii). Auto-fires on "draft District-to-State appeal", "draft Section 41 appeal", "draft consumer first appeal District", "draft FA State Commission", and similar trigger phrases.
 allowed-tools: Read, Write, Edit, Bash, Glob
 ---
 
@@ -19,7 +19,7 @@ pleading_type: Memorandum of First Appeal
 typical_forum: State Consumer Disputes Redressal Commission (appellate jurisdiction per Section 47(1)(a)(ii))
 typical_parties: Appellant (party aggrieved by the District Commission's order) + Respondent (the other party / parties before the District Commission)
 limitation: 45 days from the date of the order of the District Commission (Section 41); condonation under the proviso for sufficient cause
-pre_deposit: where the appeal is against an order requiring the appellant to pay any amount — 50% of that amount or ₹25,000, whichever is less (verify against current notification); separate waiver application may be moved
+pre_deposit: where the appeal is against an order requiring the appellant to pay any amount — mandatory deposit of 50% of that amount under the second proviso to Section 41 (no ₹25,000 cap and no general hardship waiver proviso under CPA 2019)
 statutory_opening: "This First Appeal is filed under Section 41 of the Consumer Protection Act 2019 against the order dated ____ of the District Consumer Disputes Redressal Commission, [Place], in Consumer Complaint No. ____ of ____."
 ground_clauses:
   - "Erroneous appreciation of facts — the District Commission has erred in [particulars by paragraph reference to the impugned order]."
@@ -44,7 +44,6 @@ mandatory_annexures:
 accompanying_applications:
   - "I.A. for stay of operation of the impugned order pending disposal of the Appeal"
   - "I.A. for condonation of delay under the proviso to Section 41 (where filed beyond 45 days; sufficient cause particularised)"
-  - "I.A. for waiver / reduction of pre-deposit under the proviso (where the pre-deposit obligation is engaged and the appellant seeks waiver on grounds of financial hardship / merit of the appeal / etc.)"
   - "I.A. for exemption from filing certified copies of certain documents"
   - "I.A. for urgent listing where stay of impugned order is necessary to prevent irreversible prejudice"
 filing_fee: "Appeal fee under the Consumer Protection (Consumer Disputes Redressal Commissions) Rules 2020 — typically a fixed slab; verify against current notification. The Drafter computes the fee."
@@ -63,16 +62,14 @@ The Memorandum of First Appeal is shorter and tighter than an original Complaint
 7. Verification + Affidavit-in-support.
 8. Annexures (with the certified copy of the impugned order as Annexure A — mandatory; subsequent annexures as required).
 
-## Pre-deposit computation rule
+## Pre-deposit computation rule (second proviso to Section 41)
 
-Where the appeal is against an order requiring the appellant to pay any amount, Section 41 (proviso) requires the appellant to deposit 50% of that amount or ₹25,000, whichever is less (verify against current notification before drafting). The Drafter computes:
+Where the appeal is against an order requiring the appellant to pay any amount, the second proviso to Section 41 of CPA 2019 requires the appellant to deposit **50% of that amount** (the repealed 1986 Act's ₹25,000 cap and general hardship waiver proviso do not apply under CPA 2019). The Drafter computes:
 
 - Amount the appellant was directed to pay (from the impugned order)
-- 50% of that amount
-- ₹25,000
-- Pre-deposit = lesser of the above two
+- Mandatory pre-deposit = 50% of that amount
 
-The pre-deposit proof (challan / online-payment receipt) is annexed. Where waiver is sought, a separate application with grounds is moved.
+The pre-deposit proof (challan / online-payment receipt) is annexed.
 
 ## Limitation discipline
 

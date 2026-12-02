@@ -1,6 +1,6 @@
 ---
 name: consumer-appeal-section-51-state-to-ncdrc-draft
-description: Draft a First Appeal from the State Consumer Disputes Redressal Commission to the National Consumer Disputes Redressal Commission (NCDRC) under Section 51 of the Consumer Protection Act 2019. For a party aggrieved by an order of the State Commission — whether the Complainant aggrieved by a dismissal / inadequate relief, or the Opposite Party aggrieved by an adverse finding / quantum direction. Encodes the 30-day limitation from the date of the order, the condonation-of-delay proviso to Section 51(1) for sufficient cause, the pre-deposit obligation under Section 51(2) where the appeal is against an order requiring payment of any amount (50% of that amount or ₹50,000 whichever is less — verify against current notification), and the NCDRC's appellate jurisdiction under Section 58(1)(a)(ii). Auto-fires on "draft State-to-NCDRC appeal", "draft Section 51 appeal", "draft consumer first appeal NCDRC", "draft FA NCDRC", and similar trigger phrases.
+description: Draft a First Appeal from the State Consumer Disputes Redressal Commission to the National Consumer Disputes Redressal Commission (NCDRC) under Section 51 of the Consumer Protection Act 2019. For a party aggrieved by an order of the State Commission — whether the Complainant aggrieved by a dismissal / inadequate relief, or the Opposite Party aggrieved by an adverse finding / quantum direction. Encodes the 30-day limitation from the date of the order, the condonation-of-delay proviso to Section 51(1) for sufficient cause, the mandatory pre-deposit obligation under the second proviso to Section 51(1) where the appeal is against an order requiring payment of any amount (50% of that amount, with no monetary cap under the 2019 Act), and the NCDRC's appellate jurisdiction under Section 58(1)(a)(ii). Auto-fires on "draft State-to-NCDRC appeal", "draft Section 51 appeal", "draft consumer first appeal NCDRC", "draft FA NCDRC", and similar trigger phrases.
 allowed-tools: Read, Write, Edit, Bash, Glob
 ---
 
@@ -19,7 +19,7 @@ pleading_type: Memorandum of First Appeal
 typical_forum: National Consumer Disputes Redressal Commission (appellate jurisdiction per Section 58(1)(a)(ii))
 typical_parties: Appellant (party aggrieved by the State Commission's order) + Respondent (the other party / parties before the State Commission)
 limitation: 30 days from the date of the order of the State Commission (Section 51(1)); condonation under the proviso to sub-section (1) for sufficient cause
-pre_deposit: where the appeal is against an order requiring the appellant to pay any amount — 50% of that amount or ₹50,000, whichever is less (Section 51(2); verify against current notification); separate waiver application may be moved
+pre_deposit: where the appeal is against an order requiring the appellant to pay any amount — mandatory deposit of 50% of that amount under the second proviso to Section 51(1) (no ₹50,000 cap and no general hardship waiver proviso under CPA 2019)
 statutory_opening: "This First Appeal is filed under Section 51 of the Consumer Protection Act 2019 against the order dated ____ of the State Consumer Disputes Redressal Commission, [State], in [Consumer Complaint / First Appeal] No. ____ of ____."
 ground_clauses:
   - "Erroneous appreciation of facts — the State Commission has erred in [particulars by paragraph reference]."
@@ -40,12 +40,11 @@ mandatory_annexures:
   - copy_of_the_written_version_or_reply_filed_by_the_opposite_party
   - copies_of_documentary_evidence_filed_before_the_state_commission
   - copies_of_relevant_pleadings_or_evidence_recorded_in_the_state_commission_proceedings
-  - pre_deposit_proof_under_section_51_2_where_applicable
+  - pre_deposit_proof_under_second_proviso_to_section_51_1_where_applicable
   - power_of_attorney_or_authorisation_letter
 accompanying_applications:
   - "I.A. for stay of operation of the impugned order pending disposal of the Appeal"
   - "I.A. for condonation of delay under the proviso to Section 51(1) (where filed beyond 30 days; sufficient cause particularised)"
-  - "I.A. for waiver / reduction of pre-deposit under Section 51(2) proviso (where the pre-deposit obligation is engaged and the appellant seeks waiver)"
   - "I.A. for exemption from filing certified copies of certain documents"
   - "I.A. for urgent listing where stay of impugned order is necessary"
 filing_fee: "Per NCDRC fee schedule; verify against current notification."
@@ -61,16 +60,14 @@ The Memorandum of First Appeal under Section 51 follows the same shape as a Sect
 - Verification on a separate signed sheet
 - Affidavit-in-support on a separate notarised sheet
 
-## Pre-deposit computation rule (Section 51(2))
+## Pre-deposit computation rule (second proviso to Section 51(1))
 
-Where the appeal is against an order requiring the appellant to pay any amount, Section 51(2) requires the appellant to deposit 50% of that amount or ₹50,000, whichever is less (verify against current notification before drafting). The Drafter computes:
+Where the appeal is against an order requiring the appellant to pay any amount, the second proviso to Section 51(1) of CPA 2019 requires the appellant to deposit **50% of that amount** (the repealed 1986 Act's ₹50,000 cap and general hardship waiver proviso do not apply under CPA 2019). The Drafter computes:
 
 - Amount the appellant was directed to pay (from the impugned order)
-- 50% of that amount
-- ₹50,000
-- Pre-deposit = lesser of the above two
+- Mandatory pre-deposit = 50% of that amount
 
-The pre-deposit proof (challan / online-payment receipt) is annexed. Where waiver is sought, a separate application with grounds is moved.
+The pre-deposit proof (challan / online-payment receipt) is annexed.
 
 ## Limitation discipline
 
@@ -82,6 +79,6 @@ Section 51(1) limitation = 30 days from the date of the order of the State Commi
 - Within / beyond limitation
 - Where beyond — condonation grounds anchored to the specific factual cause
 
-## Cross-references to revisional jurisdiction (Section 67)
+## Cross-references to revisional jurisdiction (Section 58(1)(b))
 
-Where the order being challenged is NOT appellable under Section 51 (typically because it is an interlocutory order from which an appeal does not lie, or because the order suffers from jurisdictional / illegality / material-irregularity defect that requires supervisory rather than appellate intervention), the appropriate remedy is a Revisional Application under Section 67 — see `${CLAUDE_PLUGIN_ROOT}/skills/consumer-revisional-application-section-67-draft/SKILL.md`. The Drafter does not conflate the two — Section 51 is appellate and goes to the merits; Section 67 is supervisory and is confined to the three jurisdictional grounds.
+Where the order being challenged is NOT appellable under Section 51 (typically because it is an interlocutory order from which an appeal does not lie, or because the order suffers from jurisdictional / illegality / material-irregularity defect that requires supervisory rather than appellate intervention), the appropriate remedy is a Revisional Application under Section 58(1)(b) — see `${CLAUDE_PLUGIN_ROOT}/skills/consumer-revisional-application-section-58-draft/SKILL.md`. The Drafter does not conflate the two — Section 51 is appellate and goes to the merits; Section 58(1)(b) is supervisory and is confined to the three jurisdictional grounds (while Section 67 governs appeals from NCDRC to the Supreme Court).

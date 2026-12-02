@@ -19,10 +19,10 @@ pleading_type: Consumer Complaint
 typical_forum: National Consumer Disputes Redressal Commission, New Delhi (territorial jurisdiction per Section 58(2) — opposite-party residence / cause of action; NO complainant-residence ground at this tier)
 typical_pecuniary_tier: value of consideration paid exceeds the State-Commission pecuniary limit (₹2 crore per the 2021 Rules) — verify against current notification
 typical_parties: Complainant (typically a high-value individual consumer / class action of consumers / authorised consumer association) + Opposite Parties (typically a national or multi-State manufacturer / national builder / national service provider / national insurer / multi-State e-commerce entity)
-statutory_opening: "This Consumer Complaint is filed under Section 58 of the Consumer Protection Act 2019 read with the Consumer Protection (Consumer Disputes Redressal Commissions) Rules 2020 and the National Consumer Disputes Redressal Commission (Practice and Procedure) Regulations, the value of the consideration paid as goods or services together with the compensation claimed exceeding the State-Commission pecuniary limit, for refund / replacement / compensation / costs against the Opposite Parties named above for the deficiency in service / defective goods / unfair trade practice particularised hereinafter."
+statutory_opening: "This Consumer Complaint is filed under Section 58 of the Consumer Protection Act 2019 read with the Consumer Protection (Consumer Disputes Redressal Commissions) Rules 2020 and the National Consumer Disputes Redressal Commission (Practice and Procedure) Regulations, the value of the goods or services paid as consideration exceeding the State-Commission pecuniary limit (₹2 crore), for refund / replacement / compensation / costs against the Opposite Parties named above for the deficiency in service / defective goods / unfair trade practice particularised hereinafter."
 ground_clauses:
   - "Status as consumer — Section 2(7); non-commercial purpose."
-  - "Pecuniary jurisdiction — value of consideration paid as goods or services together with the compensation claimed is ₹___; this is within the original pecuniary jurisdiction of this Hon'ble National Commission per Section 58(1)(a)(i) read with the Consumer Protection (Jurisdiction) Rules 2021."
+  - "Pecuniary jurisdiction — value of goods or services paid as consideration (excluding compensation claimed, per *Pyaridevi Chabiraj Steels*) is ₹___; this exceeds ₹2 crore and is within the original pecuniary jurisdiction of this Hon'ble National Commission per Section 58(1)(a)(i) read with the Consumer Protection (Jurisdiction) Rules 2021."
   - "Territorial jurisdiction — Section 58(2) — by reason of (a) the Opposite Parties / any Opposite Party residing or carrying on business or having a branch office in India, OR (b) the cause of action wholly or in part arising in India. (The complainant-residence ground is District-Commission-specific.)"
   - "Cause of action crystallised on ____."
   - "Limitation — within two years from cause of action per Section 69."
@@ -71,9 +71,9 @@ The Format agent pre-applies these conventions to the format-shell.
 
 Section 59 enumerates the powers of the National Commission on a finding of deficiency / defect / unfair trade practice (parallel to Section 49 for the State Commission). The prayer block engages the relevant sub-clauses.
 
-## Cross-references to Section 67 revisional jurisdiction
+## Cross-references to Section 58(1)(b) revisional jurisdiction
 
-The NCDRC also exercises revisional jurisdiction under Section 67 over orders of the State Commissions — see `${CLAUDE_PLUGIN_ROOT}/skills/consumer-revisional-application-section-67-draft/SKILL.md`. Section 58 covers ORIGINAL jurisdiction (where the pecuniary tier is engaged at the NCDRC level); Section 67 covers REVISIONAL jurisdiction (where the State Commission has acted with jurisdictional / illegality / material-irregularity defect). The skills are distinct.
+The NCDRC also exercises revisional jurisdiction under Section 58(1)(b) over orders of the State Commissions — see `${CLAUDE_PLUGIN_ROOT}/skills/consumer-revisional-application-section-58-draft/SKILL.md`. Section 58(1)(a)(i) covers ORIGINAL jurisdiction (where the pecuniary tier is engaged at the NCDRC level); Section 58(1)(b) covers REVISIONAL jurisdiction (where the State Commission has acted with jurisdictional / illegality / material-irregularity defect; note that Section 67 governs appeals from NCDRC orders to the Supreme Court). The skills are distinct.
 
 ## Class-action discipline (Section 38(11) read with Section 35(1)(c))
 

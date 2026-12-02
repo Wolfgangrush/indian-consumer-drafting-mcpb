@@ -1,19 +1,19 @@
 ---
 name: _drafting_common
-description: Shared reference for all 10 consumer / medical-negligence / product-liability / unfair-trade-practice / consumer-appeal drafting skills. Holds the anti-pollution rules, the consumer privacy firewall protocol (complainant names + opposite-party names — including treating-doctor / hospital / manufacturer / service-provider — product names + invoice numbers + medical-procedure particulars + claim figures substituted with placeholders before downstream AI processing; real-value re-substitution local-only in the Refiner step), the AI-style-marker blacklist, citation discipline, statutory currency rules (Consumer Protection Act 1986 → 2019 transition, Forum → Commission nomenclature, CrPC → BNSS, IEA → BSA, Drugs Rules 1945 → New Drugs and Clinical Trials Rules 2019, Companies Act 1956 → 2013), the medical-negligence threshold doctrine (Jacob Mathew / Martin F. D'Souza / Kusum Sharma / V.P. Shantha / Spring Meadows / Achutrao Haribhau Khodwa), the product-liability strand map (Sections 84 / 85 / 86 / 87 of the 2019 Act), the unfair-trade-practice ingredient map (Section 2(47) — eight categories), the pecuniary-tier rule (District ≤ ₹1 crore / State ₹1 crore — ₹10 crore / NCDRC > ₹10 crore), the territorial-jurisdiction rule (Sections 34(2) / 47(4) / 58(2)), the Section 69 limitation rule (two years from cause-of-action, condonation under the proviso), the appeal pre-deposit rule (Section 41 / 51), and the Lucknow Development Authority v. M.K. Gupta statutory-authority-as-service-provider doctrine. NOT invoked directly — referenced from every case-type skill in this plugin.
+description: Shared reference for all 10 consumer / medical-negligence / product-liability / unfair-trade-practice / consumer-appeal drafting skills. Holds the anti-pollution rules, the drafting placeholder conventions ([Placeholder] labels in case-facts.md as a drafting aid only, not a privacy control — loaded case documents are sent to the AI model, which sees real names, numbers, and figures), the AI-style-marker blacklist, citation discipline, statutory currency rules (Consumer Protection Act 1986 → 2019 transition, Forum → Commission nomenclature, CrPC → BNSS, IEA → BSA, Drugs Rules 1945 → New Drugs and Clinical Trials Rules 2019, Companies Act 1956 → 2013), the medical-negligence threshold doctrine (Jacob Mathew / Martin F. D'Souza / Kusum Sharma / V.P. Shantha / Spring Meadows / Achutrao Haribhau Khodwa), the product-liability strand map (Sections 84 / 85 / 86 / 87 of the 2019 Act), the unfair-trade-practice ingredient map (Section 2(47) — eight categories), the pecuniary-tier rule (District ≤ ₹50 lakh / State > ₹50 lakh — ₹2 crore / NCDRC > ₹2 crore by value of consideration paid, under the 2021 Rules), the territorial-jurisdiction rule (Sections 34(2) / 47(4) / 58(2)), the Section 69 limitation rule (two years from cause-of-action, condonation under the proviso), the appeal pre-deposit rule (second provisos to Sections 41 / 51(1) — mandatory 50% deposit), and the Lucknow Development Authority v. M.K. Gupta statutory-authority-as-service-provider doctrine. NOT invoked directly — referenced from every case-type skill in this plugin.
 allowed-tools: Read
 ---
 
 # `_drafting_common` — shared consumer drafting infrastructure
 
-## Privacy firewall
+## Data handling & drafting placeholders
 
-Consumer and medical-negligence pleadings routinely contain highly sensitive material — patient medical records, treating-doctor identity, hospital admission and discharge particulars, prescription histories, billing statements, product purchase invoices, complainant identity, opposite-party manufacturer identity, claim quantum, expert-opinion contents, insurance policy numbers, payment gateway references. The plugin's privacy discipline:
+Consumer and medical-negligence pleadings routinely contain highly sensitive material — patient medical records, treating-doctor identity, hospital admission and discharge particulars, prescription histories, billing statements, product purchase invoices, complainant identity, opposite-party manufacturer identity, claim quantum, expert-opinion contents, insurance policy numbers, payment gateway references. Be aware of how data flows in this connector:
 
-1. **Reader** substitutes every complainant name, every opposite-party name, every treating-doctor name, every hospital / clinical-establishment name, every product name, every invoice / order-ID number, every claim figure, every patient name, every medical-procedure particular, every prescription reference, every complaint reference number, and every expert-opinion author with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw patient names or raw medical records.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
+1. **No automated pseudonymisation:** Any case documents you load into this connector or attach in chat are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures. No three-layer privacy firewall or local-only re-substitution runs.
+2. **Drafting placeholders only:** The `[Placeholder]` labels that **Reader** uses in `case-facts.md` are a **drafting aid, not a privacy control**, and downstream agents see `case-facts.md` and loaded documents.
+3. **Manual masking beforehand:** If confidentiality requires masking client or patient identifiers, remove or mask them before loading documents (for example, by manually using the separate `pseudonymisation-gateway` repository as an optional manual step).
+4. **Refiner** resolves any remaining `[Placeholder]` labels against `case-facts.md` before final output.
 5. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
 
 ## AI-style-marker blacklist
@@ -65,9 +65,9 @@ The 1986 Act has been repealed in toto by the Consumer Protection Act 2019 (with
 | Section 15 (District-to-State appeal) | Section 41 |
 | Section 17 (State Commission jurisdiction) | Section 47 |
 | Section 19 (State-to-NCDRC appeal) | Section 51 |
-| Section 21 (NCDRC jurisdiction) | Section 58 |
+| Section 21 (NCDRC jurisdiction) | Section 58 (Section 58(1)(a) original / appellate; Section 58(1)(b) revisional over State Commissions) |
 | Section 22 (NCDRC powers) | Section 59 |
-| Section 23 (NCDRC-to-SC appeal) | Section 67 (revisional) read with the Supreme Court's special-leave jurisdiction |
+| Section 23 (NCDRC-to-SC appeal) | Section 67 (appeal from NCDRC to the Supreme Court) |
 | Section 24A (limitation) | Section 69 |
 | Section 25 (enforcement of orders) | Section 71 |
 | Section 27 (penalty for non-compliance) | Section 72 |
@@ -173,10 +173,10 @@ For appeals — Section 41 (District-to-State, 45 days) / Section 51 (State-to-N
 
 For execution — no separate limitation under the 2019 Act, but Section 71 enforcement is subject to Article 136 of the Limitation Act 1963 (12 years from the date the decree becomes enforceable) when treated as a decree of civil court.
 
-## Appeal pre-deposit rule (Sections 41 / 51)
+## Appeal pre-deposit rule (second provisos to Sections 41 / 51(1))
 
-- **Section 41 appeal (District-to-State)** — where the appeal is against an order requiring the appellant to pay any amount, the appellant must deposit 50% of that amount or ₹25,000, whichever is less (verify against current notification). A separate waiver application with grounds may be moved.
-- **Section 51 appeal (State-to-NCDRC)** — where the appeal is against an order requiring the appellant to pay any amount, the appellant must deposit 50% of that amount or ₹50,000, whichever is less (verify against current notification). A separate waiver application with grounds may be moved.
+- **Section 41 appeal (District-to-State)** — under the second proviso to Section 41 of CPA 2019, where the appeal is against an order requiring the appellant to pay any amount, the appellant must deposit **50% of that amount** (the repealed 1986 Act's ₹25,000 cap and general hardship waiver proviso do not apply under CPA 2019).
+- **Section 51 appeal (State-to-NCDRC)** — under the second proviso to Section 51(1) of CPA 2019, where the appeal is against an order requiring the appellant to pay any amount, the appellant must deposit **50% of that amount** (the repealed 1986 Act's ₹50,000 cap and general hardship waiver proviso do not apply under CPA 2019).
 
 The Verifier computes the pre-deposit from `case-facts.md` and flags any appeal memo that omits the computation.
 
@@ -189,7 +189,7 @@ For any complaint against a statutory authority (development authority / municip
 
 ## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Render via `save_draft_as_docx` MCP tool.** The Drafter writes Markdown using the heading discipline below and calls `save_draft_as_docx`. The server converts Markdown to `.docx` using the shipped `reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
 
 - **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
@@ -213,60 +213,35 @@ For any complaint against a statutory authority (development authority / municip
 
 Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
 
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
+### DOCX generation via `save_draft_as_docx`
 
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
+Do NOT invoke shell/bash commands or write standalone python-docx scripts. Call `save_draft_as_docx(markdown_text, output_path)`. The server runs `pandoc` with the shipped `reference.docx` and automatically runs `fix_docx_tables.py` in Python to force column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82 — and locks first-row bold + centered + vertically-centered cells.
 
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
-
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
-
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
+Do NOT auto-generate a fresh reference.docx in the case folder.
 
 ### Cover-page discipline
 
 INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markdown) and carry ONLY: forum header (`#`) + case-number line (`#`) + short cause-title (Petitioner short name `///VERSUS///` Respondent short name) + section header (`##`) + table + Counsel block. DO NOT repeat the full party address block on cover pages.
 
-### Pipeline-optionality (advocate-cost discipline)
+### Mandatory six-agent pipeline
 
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
-
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **mandatory**. DO NOT stop after `draft-v1.docx` or skip the Verifier (anti-hallucination firewall), Refiner, or Overseer (opposing-counsel lens).
 
 
 ---
 
 ## v0.2.2 OUTPUT-PAIRING DISCIPLINE (load-bearing — every agent must follow)
 
-**Every `.md` output artifact MUST be paired with a `.docx`.** Advocates do not natively read Markdown — they read Word. Every pipeline output (case-facts.md from Reader, format-shell.md from Format, draft-v1.md from Drafter, verification-report.md from Verifier, draft-v2.md from Refiner, opposing-notes.md from Overseer) must have a corresponding `.docx` rendered with the same locked Word styles.
+**Every `.md` output artifact MUST be paired with a `.docx`.** Advocates do not natively read Markdown — they read Word. Every pipeline output (`case-facts.md` from Reader, `format-shell.md` from Format, `draft-v1.md` from Drafter, `verification-report.md` from Verifier, `draft-v2.md` from Refiner, `opposing-notes.md` + `final-draft.md` from Overseer) must have a corresponding `.docx` rendered with the same locked Word styles.
 
-**This plugin produces pleadings** — the shipped reference.docx is the pleading variant (TNR 14pt 1.5 spacing, Heading 2 bold + UNDERLINED + centered with letter-spacing for the spaced `F A C T S` effect).
+**This plugin produces pleadings** — the shipped `reference.docx` is the pleading variant (TNR 14pt 1.5 spacing, Heading 2 bold + UNDERLINED + centered with letter-spacing for the spaced `F A C T S` effect).
 
 ### How to produce the paired `.docx`
 
-Every agent runs the shipped helper script as its final post-`.md`-write step:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/pair_md_to_docx.sh" <output.md>
-```
-
-The helper:
-1. Resolves the reference.docx in `${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/reference.docx`
-2. Runs pandoc with `--reference-doc` and `--from=markdown+pipe_tables+raw_tex` to produce the `.docx`
-3. Runs the shipped `fix_docx_tables.py` to force column widths on every table
-
-For overriding (e.g., a per-case-folder reference.docx), pass the reference.docx as the second argument:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/pair_md_to_docx.sh" \
-    <output.md> <case-folder>/reference.docx
-```
+Every agent calls the MCP tool `save_draft_as_docx(markdown_text, output_path)` after saving the `.md` via `save_artifact`. The tool automatically:
+1. Applies the shipped `reference.docx`
+2. Runs `pandoc` to produce the `.docx`
+3. Runs `fix_docx_tables.py` in Python to force column widths on every table
 
 ### Per-agent output-pairing map
 
@@ -279,4 +254,4 @@ bash "${CLAUDE_PLUGIN_ROOT}/skills/_consumer_drafting_base/pair_md_to_docx.sh" \
 | Refiner | `draft-v2.md` | `draft-v2.docx` |
 | Overseer | `opposing-notes.md` + `final-draft.md` | `opposing-notes.docx` + `final-draft.docx` |
 
-Every agent calls `pair_md_to_docx.sh` once for each `.md` it writes. Skipping this step leaves the advocate with `.md` files that cannot be opened natively in Word.
+Every agent calls `save_draft_as_docx` once for each `.md` it writes. Skipping this step leaves the advocate with `.md` files that cannot be opened natively in Word.
